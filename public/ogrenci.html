@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KYK Erkek Öğrenci Yurdu Otomasyonu - Öğrenci Paneli</title>
+  <link rel="icon" type="image/png" href="/img/kyk_logo.png">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="portal-page">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-brand">
+        <div class="topbar-logo"><img src="/img/kyk_logo.png" alt="KYK Logosu"></div>
+        <div>
+          <div class="topbar-title">KYK Erkek Öğrenci Yurdu Otomasyonu</div>
+          <div class="topbar-sub">Öğrenci Portalı • Kantin • Yemekhane • Çamaşırhane • Asansör • Teknik Destek</div>
+        </div>
+      </div>
+
+      <div class="topbar-user">
+        <div class="user-pill">
+          <span id="student-name">Öğrenci</span>
+          <span id="student-room" class="room-badge">Oda -</span>
+        </div>
+        <span id="student-presence-badge" class="presence-badge in-dorm">Yurtta</span>
+        <button type="button" id="fingerprint-toggle-btn" class="btn btn-secondary btn-fingerprint">Parmak İzi Okut (Giriş/Çıkış)</button>
+        <span id="student-balance" class="balance-pill">Bakiye: 0,00 TL</span>
+        <button type="button" id="open-bank-modal-btn" class="btn btn-primary btn-topup">+ Bakiye Yükle</button>
+        <button type="button" id="logout-btn" class="btn btn-primary">Çıkış</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <!-- Yurt Duyuruları Bandı -->
+    <section id="duyuru-bandi" class="announcement-band" aria-label="Yurt Duyuruları">
+      <div class="announcement-band-header">
+        <span class="announcement-band-title">YURT DUYURULARI</span>
+        <button type="button" id="duyuru-bandi-refresh" class="btn btn-secondary btn-sm">Yenile</button>
+      </div>
+      <div id="duyuru-list" class="announcement-list"></div>
+    </section>
+
+    <nav class="portal-tabs" role="tablist" aria-label="Öğrenci Modülleri">
+      <button type="button" class="portal-tab active" data-tab="kantin" aria-selected="true">
+        Kantin
+      </button>
+      <button type="button" class="portal-tab" data-tab="yemekhane" aria-selected="false">
+        Yemekhane
+      </button>
+      <button type="button" class="portal-tab" data-tab="camasir" aria-selected="false">
+        Çamaşırhane
+      </button>
+      <button type="button" class="portal-tab" data-tab="sosyal" aria-selected="false">
+        Sosyal Alanlar &amp; Randevu
+      </button>
+      <button type="button" class="portal-tab" data-tab="asansor" aria-selected="false">
+        Asansör Durumu
+      </button>
+      <button type="button" class="portal-tab" data-tab="izin" aria-selected="false">
+        İzin Talebi (Evci)
+      </button>
+      <button type="button" class="portal-tab" data-tab="sikayet" aria-selected="false">
+        Şikayet &amp; İmza
+      </button>
+      <button type="button" class="portal-tab" data-tab="teknik" aria-selected="false">
+        Teknik Destek
+      </button>
+    </nav>
+
+    <!-- Kantin Sekmesi -->
+    <section id="panel-kantin" class="tab-panel">
+      <div class="section-header">
+        <h2>Kantin Ürünleri</h2>
+        <div class="search-bar">
+          <input
+            type="search"
+            id="kantin-search"
+            class="form-control"
+            placeholder="Ürün ara (ör. tost, patso, patos)..."
+          >
+          <span id="kantin-count" class="count-pill">0 ürün</span>
+        </div>
+      </div>
+      <div id="kantin-grid" class="kantin-grid"></div>
+
+      <div class="card purchase-history-section">
+        <div class="section-header" style="margin-bottom: 12px;">
+          <h3 style="margin: 0;">Satın Alma Geçmişim</h3>
+          <button type="button" id="siparis-refresh-btn" class="btn btn-secondary btn-sm">Yenile</button>
+        </div>
+        <div id="siparis-gecmisi-list" class="purchase-history-list"></div>
+      </div>
+    </section>
+
+    <!-- Yemekhane Sekmesi (Parmak İzi Sistemi - Ücretsiz KYK Öğünü) -->
+    <section id="panel-yemekhane" class="tab-panel hidden">
+      <div class="section-header">
+        <div>
+          <h2>Bugünün Menüsü (15 Aralık 2026)</h2>
+        </div>
+        <span class="fingerprint-badge">Parmak İzi Girişi • Ücretsiz KYK Öğünü</span>
+      </div>
+
+      <div id="today-menu-cards" class="today-menu-grid"></div>
+
+      <div class="card">
+        <div class="section-header" style="margin-bottom: 14px;">
+          <h3 style="margin: 0;">Aralık 2026 Aylık Yemek Takvimi</h3>
+          <button type="button" id="yemekhane-refresh-btn" class="btn btn-secondary btn-sm">Yenile</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Tarih</th>
+                <th>Kahvaltı</th>
+                <th>Akşam Yemeği</th>
+              </tr>
+            </thead>
+            <tbody id="yemek-takvimi-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Çamaşırhane Sekmesi -->
+    <section id="panel-camasir" class="tab-panel hidden">
+      <div class="section-header">
+        <h2 id="camasir-heading">Çamaşır Makineleri (M-1 - M-25)</h2>
+        <div class="laundry-controls">
+          <span id="camasir-bos-count" class="stat-badge bos">Boş: 0</span>
+          <span id="camasir-dolu-count" class="stat-badge dolu">Dolu: 0</span>
+          <button type="button" id="camasir-refresh-btn" class="btn btn-secondary">Yenile</button>
+        </div>
+      </div>
+
+      <div class="sub-tabs" role="tablist" aria-label="Makine Tipi">
+        <button type="button" class="sub-tab active" data-type="YIKAMA" aria-selected="true">
+          Çamaşır Makineleri (M-1 - M-25)
+        </button>
+        <button type="button" class="sub-tab" data-type="KURUTMA" aria-selected="false">
+          Kurutma Makineleri (K-1 - K-10)
+        </button>
+      </div>
+
+      <div id="camasir-grid" class="laundry-grid"></div>
+    </section>
+
+    <!-- Sosyal Alanlar & Randevu Sekmesi -->
+    <section id="panel-sosyal" class="tab-panel hidden">
+      <div class="section-header">
+        <h2>Sosyal Alanlar &amp; Randevu Sistemi</h2>
+        <button type="button" id="sosyal-refresh-btn" class="btn btn-secondary">Yenile</button>
+      </div>
+      <div id="sosyal-alanlar-grid" class="social-areas-grid"></div>
+
+      <div class="card">
+        <div class="section-header" style="margin-bottom: 12px;">
+          <h3 style="margin: 0;">Aktif Randevularım</h3>
+          <button type="button" id="randevu-refresh-btn" class="btn btn-secondary btn-sm">Yenile</button>
+        </div>
+        <div id="ogrenci-randevular-list" class="requests-list"></div>
+      </div>
+    </section>
+
+    <!-- Asansör Durumu Sekmesi -->
+    <section id="panel-asansor" class="tab-panel hidden">
+      <div class="section-header">
+        <h2>Canlı Asansör Durumu</h2>
+        <button type="button" id="asansor-refresh-btn" class="btn btn-secondary">Yenile</button>
+      </div>
+      <div id="asansor-grid" class="elevator-grid"></div>
+    </section>
+
+    <!-- İzin Talebi (Evci) Sekmesi -->
+    <section id="panel-izin" class="tab-panel hidden">
+      <div class="section-header">
+        <h2>Evci / İzin Talebi</h2>
+      </div>
+      <div class="support-layout">
+        <div class="card">
+          <h3>Yeni İzin Talebi Oluştur</h3>
+          <form id="izin-form">
+            <div class="form-group">
+              <label for="izin-baslangic">Başlangıç Tarihi</label>
+              <input type="date" id="izin-baslangic" class="form-control" value="2026-12-18" required>
+            </div>
+            <div class="form-group">
+              <label for="izin-bitis">Bitiş Tarihi</label>
+              <input type="date" id="izin-bitis" class="form-control" value="2026-12-20" required>
+            </div>
+            <div class="form-group">
+              <label for="izin-yer">Gideceği Yer / Açıklama</label>
+              <input type="text" id="izin-yer" class="form-control" placeholder="Örn. İstanbul - Aile Ziyareti" required>
+            </div>
+            <button type="submit" id="izin-submit-btn" class="btn btn-primary btn-block">
+              İzin Talebi Gönder
+            </button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="section-header" style="margin-bottom: 12px;">
+            <h3 style="margin: 0;">İzin Taleplerim</h3>
+            <button type="button" id="izin-refresh-btn" class="btn btn-secondary btn-sm">Yenile</button>
+          </div>
+          <div id="ogrenci-izin-list" class="requests-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Şikayet & İmza Sekmesi -->
+    <section id="panel-sikayet" class="tab-panel hidden">
+      <div class="section-header">
+        <h2>Oda Arkadaşı Şikayet &amp; İmza Kampanyası (3 İmza)</h2>
+      </div>
+      <div class="support-layout">
+        <div class="card">
+          <h3>Yeni Şikayet Başlat</h3>
+          <form id="sikayet-form">
+            <div class="form-group">
+              <label for="sikayet-hedef">Şikayet Edilecek Öğrenci</label>
+              <select id="sikayet-hedef" class="form-control" required></select>
+            </div>
+            <div class="form-group">
+              <label for="sikayet-neden">Şikayet Nedeni</label>
+              <textarea
+                id="sikayet-neden"
+                class="form-control"
+                placeholder="Rahatsızlık veya kural ihlali nedenini yazın..."
+                required
+              ></textarea>
+            </div>
+            <button type="submit" id="sikayet-submit-btn" class="btn btn-primary btn-block">
+              Şikayet Başlat (1. İmzayı At)
+            </button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="section-header" style="margin-bottom: 12px;">
+            <h3 style="margin: 0;">Aktif Şikayetler</h3>
+            <button type="button" id="sikayet-refresh-btn" class="btn btn-secondary btn-sm">Yenile</button>
+          </div>
+          <div id="ogrenci-sikayet-list" class="requests-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Teknik Destek Sekmesi -->
+    <section id="panel-teknik" class="tab-panel hidden">
+      <div class="section-header">
+        <h2>Teknik Destek &amp; Arıza Bildirimi</h2>
+      </div>
+      <div class="support-layout">
+        <div class="card">
+          <h3>Yeni Talep Oluştur</h3>
+          <form id="talep-form">
+            <div class="form-group">
+              <label for="talep-kategori">Kategori</label>
+              <select id="talep-kategori" class="form-control" required>
+                <option value="Banyo">Banyo</option>
+                <option value="Elektrik">Elektrik</option>
+                <option value="Mobilya">Mobilya</option>
+                <option value="İnternet">İnternet</option>
+                <option value="Diğer">Diğer</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="talep-oda">Oda No</label>
+              <input type="text" id="talep-oda" class="form-control" required>
+            </div>
+            <div class="form-group">
+              <label for="talep-aciklama">Açıklama</label>
+              <textarea
+                id="talep-aciklama"
+                class="form-control"
+                placeholder="Arızayı veya talebinizi detaylıca yazın..."
+                required
+              ></textarea>
+            </div>
+            <button type="submit" id="talep-submit" class="btn btn-primary btn-block">
+              Gönder
+            </button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>Taleplerim</h3>
+          <div id="talepler-list" class="requests-list"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Çamaşır / Kurutma Başlat Modal -->
+  <div id="camasir-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-title">Makine Başlat</h3>
+        <button type="button" id="modal-close-btn" class="modal-close" aria-label="Kapat">&times;</button>
+      </div>
+      <form id="camasir-form">
+        <div class="form-group">
+          <label for="modal-ad">Ad Soyad</label>
+          <input type="text" id="modal-ad" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label for="modal-oda">Oda No</label>
+          <input type="text" id="modal-oda" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label for="modal-sure">Süre</label>
+          <select id="modal-sure" class="form-control">
+            <option value="30">30 dakika (Hızlı)</option>
+            <option value="45" selected>45 dakika (Standart)</option>
+            <option value="60">60 dakika (Pamuklu / Kurutma)</option>
+            <option value="90">90 dakika (Yoğun)</option>
+            <option value="120">120 dakika (Uzun Program)</option>
+          </select>
+        </div>
+        <div class="modal-actions">
+          <button type="button" id="modal-cancel-btn" class="btn btn-secondary">İptal</button>
+          <button type="submit" id="modal-submit-btn" class="btn btn-primary">Başlat</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Bankadan Bakiye Yükleme Modal (2 Adımlı Test Modu) -->
+  <div id="bank-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="bank-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="bank-modal-title">Bankadan Bakiye Yükle</h3>
+        <button type="button" id="bank-modal-close" class="modal-close" aria-label="Kapat">&times;</button>
+      </div>
+
+      <span class="test-mode-badge">TEST MODU • Hazır Demo Kartı</span>
+
+      <div class="modal-steps">
+        <div id="bank-pill-1" class="step-pill active">1. Banka Bilgileri</div>
+        <div id="bank-pill-2" class="step-pill">2. SMS Onayı</div>
+      </div>
+
+      <div id="bank-step-1">
+        <div class="form-group">
+          <label for="bank-holder">Kart Sahibi</label>
+          <input type="text" id="bank-holder" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label for="bank-card-no">Kart Numarası</label>
+          <input type="text" id="bank-card-no" class="form-control" value="4543 6000 1234 5678" required>
+        </div>
+        <div class="card-row-2">
+          <div class="form-group">
+            <label for="bank-expiry">SKT (AA/YY)</label>
+            <input type="text" id="bank-expiry" class="form-control" value="12/28" required>
+          </div>
+          <div class="form-group">
+            <label for="bank-cvv">CVV</label>
+            <input type="text" id="bank-cvv" class="form-control" value="345" maxlength="4" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="bank-amount">Yüklenecek Tutar (TL)</label>
+          <input type="number" id="bank-amount" class="form-control" step="0.01" min="1" value="100" required>
+        </div>
+        <div class="quick-amount-row">
+          <button type="button" class="btn btn-secondary btn-sm bank-quick-btn" data-amount="100">100 TL</button>
+          <button type="button" class="btn btn-secondary btn-sm bank-quick-btn" data-amount="250">250 TL</button>
+          <button type="button" class="btn btn-secondary btn-sm bank-quick-btn" data-amount="500">500 TL</button>
+        </div>
+        <div class="modal-actions">
+          <button type="button" id="bank-cancel-btn" class="btn btn-secondary">İptal</button>
+          <button type="button" id="bank-next-btn" class="btn btn-primary">Devam Et</button>
+        </div>
+      </div>
+
+      <form id="bank-step-2" class="hidden">
+        <div class="secure-3d-box">
+          <div class="secure-3d-title">3D Secure Doğrulama</div>
+          <div id="bank-3d-summary" class="secure-3d-sub"></div>
+        </div>
+        <div class="form-group">
+          <label for="bank-sms-code">Telefonunuza gelen 6 haneli doğrulama kodu</label>
+          <input
+            type="text"
+            id="bank-sms-code"
+            class="form-control sms-code-input"
+            value="482916"
+            maxlength="6"
+            inputmode="numeric"
+            required
+          >
+        </div>
+        <div class="modal-actions">
+          <button type="button" id="bank-back-btn" class="btn btn-secondary">Geri</button>
+          <button type="submit" id="bank-confirm-btn" class="btn btn-primary">Onayla ve Yükle</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Sosyal Alan Randevu Modal -->
+  <div id="randevu-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="randevu-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="randevu-modal-title">Sosyal Alan Randevusu</h3>
+        <button type="button" id="randevu-modal-close" class="modal-close" aria-label="Kapat">&times;</button>
+      </div>
+      <form id="randevu-form">
+        <p id="randevu-area-info" style="font-size:0.9rem;color:#57534E;margin-bottom:14px;"></p>
+        <div class="form-group">
+          <label for="randevu-tarih">Tarih</label>
+          <input type="date" id="randevu-tarih" class="form-control" value="2026-12-15" required>
+        </div>
+        <div class="form-group">
+          <label for="randevu-saat">Saat Dilimi</label>
+          <select id="randevu-saat" class="form-control" required>
+            <option value="10:00-11:00">10:00-11:00</option>
+            <option value="12:00-13:00">12:00-13:00</option>
+            <option value="14:00-15:00">14:00-15:00</option>
+            <option value="16:00-17:00">16:00-17:00</option>
+            <option value="18:00-19:00">18:00-19:00</option>
+            <option value="20:00-21:00">20:00-21:00</option>
+            <option value="21:00-22:00">21:00-22:00</option>
+          </select>
+        </div>
+        <div id="randevu-masaj-group" class="form-group hidden">
+          <label for="randevu-masaj">Masaj Çeşidi Seçin</label>
+          <select id="randevu-masaj" class="form-control">
+            <option value="Tayland (Thai) Masajı (Uzak Doğu)">Tayland (Thai) Masajı (Uzak Doğu)</option>
+            <option value="Bali Masajı (Uzak Doğu)">Bali Masajı (Uzak Doğu)</option>
+            <option value="Shiatsu (Japon) Masajı (Uzak Doğu)">Shiatsu (Japon) Masajı (Uzak Doğu)</option>
+            <option value="Refleksoloji (Ayak Masajı)">Refleksoloji (Ayak Masajı)</option>
+            <option value="Sıcak Taş Masajı">Sıcak Taş Masajı</option>
+            <option value="Aromaterapi Masajı">Aromaterapi Masajı</option>
+            <option value="İsveç (Klasik) Masajı">İsveç (Klasik) Masajı</option>
+          </select>
+        </div>
+        <div class="modal-actions">
+          <button type="button" id="randevu-cancel-btn" class="btn btn-secondary">İptal</button>
+          <button type="submit" id="randevu-submit-btn" class="btn btn-primary">Randevuyu Onayla</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Altta Günün Menüsü Bandı -->
+  <footer class="menu-band" aria-label="Günün Menüsü">
+    <div class="menu-band-inner">
+      <div class="menu-band-left">
+        <span class="menu-tag">15 ARALIK MENÜSÜ</span>
+        <span id="menu-icerigi" class="menu-text">Yükleniyor...</span>
+      </div>
+      <span id="menu-tarih" class="menu-date"></span>
+    </div>
+  </footer>
+
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script src="/js/ogrenci.js"></script>
+</body>
+</html>

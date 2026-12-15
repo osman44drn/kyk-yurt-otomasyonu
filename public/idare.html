@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KYK Erkek Öğrenci Yurdu Otomasyonu - İdare Paneli</title>
+  <link rel="icon" type="image/png" href="/img/kyk_logo.png">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="admin-page">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-brand">
+        <div class="topbar-logo"><img src="/img/kyk_logo.png" alt="KYK Logosu"></div>
+        <div>
+          <div class="topbar-title">KYK Erkek Öğrenci Yurdu Otomasyonu</div>
+          <div class="topbar-sub">İdare Paneli • Teknik Destek • Kantin • Asansör • Yemekhane • Loglar</div>
+        </div>
+      </div>
+
+      <div class="topbar-user">
+        <div class="user-pill">
+          <span id="admin-name">İdareci</span>
+          <span class="room-badge">Yurt İdaresi</span>
+        </div>
+        <button type="button" id="logout-btn" class="btn btn-primary">Çıkış</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <!-- Üst Özet Kartlar -->
+    <section class="summary-grid" aria-label="Genel Özet">
+      <article class="summary-card">
+        <span class="summary-label">Aktif Çamaşır Makinesi</span>
+        <span id="stat-aktif-camasir" class="summary-value">-</span>
+        <span id="stat-camasir-sub" class="summary-sub">Yükleniyor...</span>
+      </article>
+
+      <article class="summary-card">
+        <span class="summary-label">Bekleyen Talep</span>
+        <span id="stat-bekleyen-talep" class="summary-value">-</span>
+        <span id="stat-talep-sub" class="summary-sub">Yükleniyor...</span>
+      </article>
+
+      <article class="summary-card">
+        <span class="summary-label">Toplam Ürün</span>
+        <span id="stat-toplam-urun" class="summary-value">-</span>
+        <span id="stat-urun-sub" class="summary-sub">Yükleniyor...</span>
+      </article>
+
+      <article class="summary-card">
+        <span class="summary-label">Kantin Cirosu</span>
+        <span id="stat-kantin-ciro" class="summary-value">-</span>
+        <span id="stat-satis-sub" class="summary-sub">Yükleniyor...</span>
+      </article>
+    </section>
+
+    <!-- Sekmeler -->
+    <nav class="portal-tabs" role="tablist" aria-label="İdare Modülleri">
+      <button type="button" class="portal-tab active" data-tab="talepler" aria-selected="true">
+        Teknik Talepler
+      </button>
+      <button type="button" class="portal-tab" data-tab="yoklama" aria-selected="false">
+        Yurt Mevcudu &amp; Giriş-Çıkış
+      </button>
+      <button type="button" class="portal-tab" data-tab="izinler" aria-selected="false">
+        İzin Talepleri
+      </button>
+      <button type="button" class="portal-tab" data-tab="ogrenciler" aria-selected="false">
+        Öğrenci Yönetimi
+      </button>
+      <button type="button" class="portal-tab" data-tab="sikayetler" aria-selected="false">
+        Gelen Şikayetler (İmzalı)
+      </button>
+      <button type="button" class="portal-tab" data-tab="kantin" aria-selected="false">
+        Kantin Yönetimi
+      </button>
+      <button type="button" class="portal-tab" data-tab="satislar" aria-selected="false">
+        Kantin Satışları
+      </button>
+      <button type="button" class="portal-tab" data-tab="asansor" aria-selected="false">
+        Asansör Yönetimi
+      </button>
+      <button type="button" class="portal-tab" data-tab="sosyal" aria-selected="false">
+        Sosyal Alanlar &amp; Randevular
+      </button>
+      <button type="button" class="portal-tab" data-tab="menu" aria-selected="false">
+        Yemekhane Yönetimi
+      </button>
+      <button type="button" class="portal-tab" data-tab="duyurular" aria-selected="false">
+        Duyuru Yönetimi
+      </button>
+      <button type="button" class="portal-tab" data-tab="rapor" aria-selected="false">
+        Aylık Rapor &amp; Analiz
+      </button>
+      <button type="button" class="portal-tab" data-tab="loglar" aria-selected="false">
+        Sistem Logları
+      </button>
+    </nav>
+
+    <!-- 1. Gelen Teknik Talepler -->
+    <section id="panel-talepler" class="tab-panel">
+      <div class="section-header">
+        <h2>Gelen Teknik Talepler</h2>
+        <button type="button" id="talepler-refresh-btn" class="btn btn-secondary">Yenile</button>
+      </div>
+      <div class="table-wrap">
+        <table id="talepler-table" class="data-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Öğrenci</th>
+              <th>Oda No</th>
+              <th>Kategori</th>
+              <th>Açıklama</th>
+              <th>Tarih</th>
+              <th>Durum</th>
+              <th>İşlem</th>
+            </tr>
+          </thead>
+          <tbody id="talepler-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 2. Kantin Ürün Yönetimi -->
+    <section id="panel-kantin" class="tab-panel hidden">
+      <div class="section-header">
+        <h2>Kantin Ürün Yönetimi</h2>
+      </div>
+      <div class="admin-kantin-layout">
+        <div class="card">
+          <h3>Yeni Ürün Ekle</h3>
+          <form id="kantin-add-form">
+            <div class="form-group">
+              <label for="urun-isim">Ürün İsmi</label>
+              <input type="text" id="urun-isim" class="form-control" placeholder="Örn. Simit" required>
+            </div>
+            <div class="form-group">
+              <label for="urun-fiyat">Fiyat (TL)</label>
+              <input type="number" id="urun-fiyat" class="form-control" step="0.01" min="0" placeholder="0.00" required>
+            </div>
+            <div class="form-group">
+              <label for="urun-stok">Stok Adedi</label>
+              <input type="number" id="urun-stok" class="form-control" min="0" placeholder="0" required>
+            </div>
+            <div class="form-group">
+              <label for="urun-gorsel">Görsel URL (Opsiyonel)</label>
+              <input type="text" id="urun-gorsel" class="form-control" placeholder="/img/urun.jpg veya https://...">
+            </div>
+            <button type="submit" id="urun-ekle-btn" class="btn btn-primary btn-block">
+              Ürün Ekle
+            </button>
+          </form>
+        </div>
+
+        <div class="table-wrap">
+          <table id="kantin-table" class="data-table">
+            <thead>
+              <tr>
+                <th>Görsel</th>
+                <th>Ürün İsmi</th>
+                <th>Fiyat</th>
+                <th>Stok</th>
+                <th>İşlem</th>
+              </tr>
+            </thead>
+            <tbody id="kantin-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Kantin Satışları ve Bakiye Yükleme -->
+    <section id="panel-satislar" class="tab-panel hidden">
+      <div class="section-header">
+        <h2>Kantin Satışları &amp; Öğrenci Bakiye Yükleme</h2>
+        <button type="button" id="satislar-refresh-btn" class="btn btn-secondary">Yenile</button>
+      </div>
+      <div class="admin-kantin-layout">
+        <div class="card">
+          <h3>Öğrenciye Bakiye Yükle</h3>
+          <form id="bakiye-form">
+            <div class="form-group">
+              <label for="bakiye-ogrenci">Öğrenci Seçin</label>
+              <select id="bakiye-ogrenci" class="form-control" required></select>
+            </div>
+            <div class="form-group">
+              <label for="bakiye-tutar">Yüklenecek Tutar (TL)</label>
+              <input type="number" id="bakiye-tutar" class="form-control" step="0.01" min="1" placeholder="100.00" required>
+            </div>
+            <div class="quick-amount-row">
+              <button type="button" class="btn btn-secondary btn-sm quick-topup" data-amount="50">+50 TL</button>
+              <button type="button" class="btn btn-secondary btn-sm quick-topup" data-amount="100">+100 TL</button>
+              <button type="button" class="btn btn-secondary btn-sm quick-topup" data-amount="250">+250 TL</button>
+            </div>
+            <button type="submit" id="bakiye-submit-btn" class="btn btn-primary btn-block">
+              Bakiye Yükle
+            </button>
+          </form>
+        </div>
+
+        <div class="table-wrap">
+          <table id="satislar-table" class="data-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Öğrenci</th>
+                <th>Oda No</th>
+                <th>Ürün</th>
+                <th>Tutar</th>
+                <th>Tarih</th>
+              </tr>
+            </thead>
+            <tbody id="satislar-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Asansör Yönetimi -->
+    <section id="panel-asansor" class="tab-panel hidden">
+      <div class="section-header">
+        <h2>Asansör Yönetimi</h2>
+        <button type="button" id="asansor-refresh-btn" class="btn btn-secondary">Yenile</button>
+      </div>
+      <div id="admin-asansor-grid" class="elevator-grid"></div>
+    </section>
+
+    <!-- Sosyal Alanlar & Randevular -->
+    <section id="panel-sosyal" class="tab-panel hidden">
+      <div class="section-header">
+        <h2>Sosyal Alanlar &amp; Randevu Yönetimi</h2>
+        <button type="button" id="sosyal-refresh-btn" class="btn btn-secondary">Yenile</button>
+      </div>
+      <div id="admin-sosyal-grid" class="social-areas-grid"></div>
+
+      <div class="card">
+        <div class="section-header" style="margin-bottom: 12px;">
+          <h3 style="margin: 0;">Aktif Öğrenci Randevuları</h3>
+          <button type="button" id="randevular-refresh-btn" class="btn btn-secondary btn-sm">Yenile</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Öğrenci</th>
+                <th>Oda</th>
+                <th>Alan</th>
+                <th>Hizmet / Masaj Detayı</th>
+                <th>Tarih</th>
+                <th>Saat</th>
+                <th>İşlem</th>
+              </tr>
+            </thead>
+            <tbody id="admin-randevular-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Yemekhane Yönetimi -->
+    <section id="panel-menu" class="tab-panel hidden">
+      <div class="section-header">
+        <h2>Yemekhane Yönetimi (Aralık 2026)</h2>
+        <button type="button" id="yemek-refresh-btn" class="btn btn-secondary">Yenile</button>
+      </div>
+
+      <div class="card menu-editor-card" style="margin-bottom: 20px;">
+        <form id="yemek-form">
+          <div class="form-group">
+            <label for="yemek-tarih-select">Gün Seçin</label>
+            <select id="yemek-tarih-select" class="form-control" required></select>
+          </div>
+          <div class="form-group">
+            <label for="yemek-kahvalti">Kahvaltı</label>
+            <textarea
+              id="yemek-kahvalti"
+              class="form-control"
+              placeholder="Kahvaltı menüsünü yazın..."
+              required
+            ></textarea>
+          </div>
+          <div class="form-group">
+            <label for="yemek-aksam">Akşam Yemeği</label>
+            <textarea
+              id="yemek-aksam"
+              class="form-control"
+              placeholder="Akşam yemeği menüsünü yazın..."
+              required
+            ></textarea>
+          </div>
+          <button type="submit" id="yemek-submit-btn" class="btn btn-primary">
+            Günü Güncelle
+          </button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3>Aralık 2026 Menüsü (Düzenlemek için bir güne tıklayın)</h3>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Tarih</th>
+                <th>Kahvaltı</th>
+                <th>Akşam Yemeği</th>
+              </tr>
+            </thead>
+            <tbody id="admin-yemek-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Yurt Mevcudu & Giriş-Çıkış -->
+    <section id="panel-yoklama" class="tab-panel hidden">
+      <div class="section-header">
+        <h2>Canlı Yurt Mevcudu &amp; Turnike Takibi</h2>
+        <button type="button" id="yoklama-refresh-btn" class="btn btn-secondary">Yenile</button>
+      </div>
+
+      <div class="yoklama-stats-grid">
+        <article class="summary-card">
+          <span class="summary-label">Toplam Öğrenci</span>
+          <span id="yok-toplam" class="summary-value">0</span>
+        </article>
+        <article class="summary-card stat-card-green">
+          <span class="summary-label">Şu An Yurtta</span>
+          <span id="yok-yurtta" class="summary-value">0</span>
+        </article>
+        <article class="summary-card stat-card-orange">
+          <span class="summary-label">Dışarıda</span>
+          <span id="yok-disarida" class="summary-value">0</span>
+        </article>
+        <article class="summary-card stat-card-blue">
+          <span class="summary-label">İzinli</span>
+          <span id="yok-izinli" class="summary-value">0</span>
+        </article>
+      </div>
+
+      <div class="stack-layout">
+        <div class="card">
+          <h3>Anlık Öğrenci Durumu (Turnike Simülasyonu)</h3>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Öğrenci</th>
+                  <th>Oda No</th>
+                  <th>Anlık Durum</th>
+                  <th>Turnike Simülasyonu</th>
+                </tr>
+              </thead>
+              <tbody id="yoklama-ogrenciler-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Son Turnike Hareketleri (Son 20 Kayıt)</h3>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Tarih / Saat</th>
+                  <th>Öğrenci</th>
+                  <th>Oda No</th>
+                  <th>İşlem</th>
+                </tr>
+              </thead>
+              <tbody id="yoklama-hareketler-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- İzin Talepleri -->
+    <section id="panel-izinler" class="tab-panel hidden">
+      <div class="section-header">
+        <h2>Evci / İzin Talepleri</h2>
+        <button type="button" id="izinler-refresh-btn" class="btn btn-secondary">Yenile</button>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Öğrenci</th>
+              <th>Oda No</th>
+              <th>Başlangıç</th>
+              <th>Bitiş</th>
+              <th>Gideceği Yer</th>
+              <th>Durum</th>
+              <th>İşlem</th>
+            </tr>
+          </thead>
+          <tbody id="izinler-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Öğrenci Yönetimi -->
+    <section id="panel-ogrenciler" class="tab-panel hidden">
+      <div class="section-header">
+        <h2>Öğrenci Yönetimi</h2>
+        <button type="button" id="ogrenciler-refresh-btn" class="btn btn-secondary">Yenile</button>
+      </div>
+      <div class="admin-kantin-layout">
+        <div class="card">
+          <h3>Yeni Öğrenci Kaydı</h3>
+          <form id="ogrenci-ekle-form">
+            <div class="form-group">
+              <label for="ogr-ad">Ad Soyad</label>
+              <input type="text" id="ogr-ad" class="form-control" placeholder="Örn. Zeki Müren" required>
+            </div>
+            <div class="form-group">
+              <label for="ogr-tc">TC Kimlik No</label>
+              <input type="text" id="ogr-tc" class="form-control" maxlength="11" inputmode="numeric" placeholder="11 haneli TC" required>
+            </div>
+            <div class="form-group">
+              <label for="ogr-sifre">Şifre</label>
+              <input type="text" id="ogr-sifre" class="form-control" value="1234" required>
+            </div>
+            <div class="form-group">
+              <label for="ogr-oda">Oda No</label>
+              <input type="text" id="ogr-oda" class="form-control" placeholder="Örn. 308" required>
+            </div>
+            <div class="form-group">
+              <label for="ogr-bakiye">Başlangıç Bakiyesi (TL)</label>
+              <input type="number" id="ogr-bakiye" class="form-control" step="0.01" min="0" value="500" required>
+            </div>
+            <button type="submit" id="ogr-kaydet-btn" class="btn btn-primary btn-block">
+              Öğrenciyi Kaydet
+            </button>
+          </form>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Ad Soyad</th>
+                <th>TC Kimlik No</th>
+                <th>Oda No</th>
+                <th>Bakiye</th>
+                <th>Durum</th>
+                <th>İşlem</th>
+              </tr>
+            </thead>
+            <tbody id="admin-ogrenciler-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Gelen Şikayetler (İmzalı) -->
+    <section id="panel-sikayetler" class="tab-panel hidden">
+      <div class="section-header">
+        <h2>Gelen Şikayetler (İmzalı)</h2>
+        <button type="button" id="sikayetler-refresh-btn" class="btn btn-secondary">Yenile</button>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Şikayet Edilen</th>
+              <th>Oda</th>
+              <th>Neden</th>
+              <th>İmza</th>
+              <th>Durum</th>
+              <th>İşlem</th>
+            </tr>
+          </thead>
+          <tbody id="admin-sikayetler-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Duyuru Yönetimi -->
+    <section id="panel-duyurular" class="tab-panel hidden">
+      <div class="section-header">
+        <h2>Yurt Duyuru Yönetimi</h2>
+        <button type="button" id="duyuru-refresh-btn" class="btn btn-secondary">Yenile</button>
+      </div>
+      <div class="admin-kantin-layout">
+        <div class="card">
+          <h3>Yeni Duyuru Yayınla</h3>
+          <form id="duyuru-form">
+            <div class="form-group">
+              <label for="duyuru-baslik">Duyuru Başlığı</label>
+              <input type="text" id="duyuru-baslik" class="form-control" placeholder="Örn. Elektrik Kesintisi" required>
+            </div>
+            <div class="form-group">
+              <label for="duyuru-icerik">Duyuru İçeriği</label>
+              <textarea id="duyuru-icerik" class="form-control" placeholder="Duyuru detaylarını yazın..." required></textarea>
+            </div>
+            <button type="submit" id="duyuru-submit-btn" class="btn btn-primary btn-block">
+              Duyuru Yayınla
+            </button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>Yayınlanan Duyurular</h3>
+          <div id="admin-duyurular-list" class="requests-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Aylık Rapor & Analiz -->
+    <section id="panel-rapor" class="tab-panel hidden">
+      <div class="section-header">
+        <div>
+          <h2>Aylık Rapor &amp; İstatistikler (Son 30 Gün)</h2>
+        </div>
+        <div class="action-group no-print">
+          <button type="button" id="rapor-refresh-btn" class="btn btn-secondary">Yenile</button>
+          <button type="button" id="rapor-print-btn" class="btn btn-primary">Raporu Yazdır / PDF</button>
+        </div>
+      </div>
+
+      <div class="yoklama-stats-grid">
+        <article class="summary-card">
+          <span class="summary-label">Aylık Kantin Cirosu (TL)</span>
+          <span id="rapor-kantin-ciro" class="summary-value">-</span>
+          <span class="summary-sub">Son 30 günlük toplam satış</span>
+        </article>
+        <article class="summary-card stat-card-blue">
+          <span class="summary-label">İzin Alan Öğrenci</span>
+          <span id="rapor-izin-alan" class="summary-value">-</span>
+          <span id="rapor-izin-sub" class="summary-sub">Yükleniyor...</span>
+        </article>
+        <article class="summary-card stat-card-green">
+          <span class="summary-label">Yeni Kayıtlar (Son 30 Gün)</span>
+          <span id="rapor-yeni-kayit" class="summary-value">-</span>
+          <span class="summary-sub">Yurda yeni katılan öğrenci</span>
+        </article>
+        <article class="summary-card stat-card-red">
+          <span class="summary-label">Yurttan Ayrılan / Atılan</span>
+          <span id="rapor-ayrilan" class="summary-value">-</span>
+          <span class="summary-sub">Son 30 gün ilişik kesme</span>
+        </article>
+      </div>
+
+      <div class="stack-layout">
+        <div class="card">
+          <h3>Kantin Satış &amp; Tedarik Önerisi</h3>
+          <div class="table-wrap" style="margin-top: 12px;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Ürün Adı</th>
+                  <th>1 Ayda Satılan Adet</th>
+                  <th>Toplam Ciro</th>
+                  <th>Mevcut Stok</th>
+                  <th>Önerilen Alım Adedi</th>
+                </tr>
+              </thead>
+              <tbody id="rapor-kantin-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Sosyal Alan &amp; Aktivite Kullanımı (Son 30 Gün)</h3>
+          <div id="rapor-aktivite-list" class="activity-bar-list" style="margin-top: 14px;"></div>
+          <div id="rapor-top-masaj" class="massage-highlight-box hidden"></div>
+        </div>
+
+        <div class="report-movements-grid">
+          <div class="card">
+            <h3>Yeni Kayıt Olan Öğrenciler (Son 30 Gün)</h3>
+            <div id="rapor-yeni-kayit-list" class="requests-list" style="margin-top: 12px;"></div>
+          </div>
+          <div class="card">
+            <h3>Yurttan Ayrılan / Atılan Öğrenciler (Son 30 Gün)</h3>
+            <div id="rapor-ayrilan-list" class="requests-list" style="margin-top: 12px;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Sistem Logları -->
+    <section id="panel-loglar" class="tab-panel hidden">
+      <div class="section-header">
+        <h2>Sistem Logları</h2>
+        <button type="button" id="loglar-refresh-btn" class="btn btn-secondary">Yenile</button>
+      </div>
+      <div class="table-wrap">
+        <table id="loglar-table" class="data-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>İşlem</th>
+              <th>Detay</th>
+              <th>Tarih</th>
+            </tr>
+          </thead>
+          <tbody id="loglar-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Yurttan Atma Nedeni Modal -->
+  <div id="expel-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="expel-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="expel-modal-title">Öğrenciyi Yurttan At</h3>
+        <button type="button" id="expel-close-btn" class="modal-close" aria-label="Kapat">&times;</button>
+      </div>
+      <form id="expel-form">
+        <p id="expel-target-info" style="font-size:0.92rem;color:#57534E;margin-bottom:14px;"></p>
+        <div class="form-group">
+          <label for="expel-reason-input">Yurttan Atılma Nedeni</label>
+          <textarea
+            id="expel-reason-input"
+            class="form-control"
+            placeholder="Disiplin veya yurttan ilişik kesme nedenini yazın..."
+            required
+          ></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" id="expel-cancel-btn" class="btn btn-secondary">İptal</button>
+          <button type="submit" id="expel-submit-btn" class="btn btn-danger">Yurttan At</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script src="/js/idare.js"></script>
+</body>
+</html>

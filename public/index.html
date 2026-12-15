@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KYK Erkek Öğrenci Yurdu Otomasyonu - Giriş</title>
+  <link rel="icon" type="image/png" href="/img/kyk_logo.png">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="login-page">
+  <main class="login-card">
+    <div class="brand-header">
+      <div class="brand-badge"><img src="/img/kyk_logo.png" alt="KYK Logosu"></div>
+      <h1>KYK Erkek Öğrenci Yurdu Otomasyonu</h1>
+      <p id="login-subtitle" class="brand-subtitle">Öğrenci paneline erişmek için giriş yapın</p>
+    </div>
+
+    <div class="auth-tabs" role="tablist" aria-label="Giriş Türü">
+      <button type="button" class="auth-tab active" data-role="OGRENCI" aria-selected="true">
+        Öğrenci Girişi
+      </button>
+      <button type="button" class="auth-tab" data-role="IDARE" aria-selected="false">
+        İdare Girişi
+      </button>
+    </div>
+
+    <div id="login-error" class="alert-error hidden" role="alert"></div>
+
+    <form id="login-form">
+      <div class="form-group">
+        <label for="tc-no">TC Kimlik No</label>
+        <input
+          type="text"
+          id="tc-no"
+          class="form-control"
+          maxlength="11"
+          inputmode="numeric"
+          placeholder="11 haneli TC Kimlik No"
+          required
+          autocomplete="username"
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="sifre">Şifre</label>
+        <input
+          type="password"
+          id="sifre"
+          class="form-control"
+          placeholder="Şifrenizi girin"
+          required
+          autocomplete="current-password"
+        >
+      </div>
+
+      <button type="submit" id="login-submit" class="btn btn-primary btn-block">
+        Giriş Yap
+      </button>
+    </form>
+
+    <section class="demo-box" aria-label="Demo Giriş Bilgileri">
+      <div class="demo-box-title">Demo Giriş Bilgileri (Tek Tıkla Doldur)</div>
+      <div class="demo-grid">
+        <button
+          type="button"
+          class="demo-fill-btn"
+          data-role="OGRENCI"
+          data-tc="22222222222"
+          data-pass="1234"
+        >
+          <span class="demo-fill-role">
+            <span>Öğrenci (Barış Manço)</span>
+            <span class="demo-fill-pill">Doldur</span>
+          </span>
+          <span class="demo-fill-creds">22222222222 / 1234</span>
+        </button>
+
+        <button
+          type="button"
+          class="demo-fill-btn"
+          data-role="IDARE"
+          data-tc="11111111111"
+          data-pass="1234"
+        >
+          <span class="demo-fill-role">
+            <span>İdare (Şener Şen)</span>
+            <span class="demo-fill-pill">Doldur</span>
+          </span>
+          <span class="demo-fill-creds">11111111111 / 1234</span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script src="/js/login.js"></script>
+</body>
+</html>
